@@ -65,8 +65,11 @@ export default function FieldRow({
               textTransform: "none",
               fontSize: 13,
               fontWeight: 500,
+              // The theme gives every Button a navy fill; keep this one a quiet text button.
+              backgroundColor: "transparent",
               color: color_dv_text_muted,
-              "&:hover": { background: "#F1F3F6" },
+              "&:hover": { backgroundColor: "#F1F3F6", color: ADD_INFO_LABEL_COLOR },
+              "&.Mui-disabled": { backgroundColor: "transparent", color: "#9AA3B2" },
               "& .MuiButton-startIcon": { mr: 0.5 },
               "&:focus-visible": { outline: "3px solid #1F3A6E", outlineOffset: "2px" },
             }}
