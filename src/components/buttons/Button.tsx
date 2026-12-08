@@ -19,7 +19,7 @@ export const FileButton = styled(Button)`
     color: ${color_secondary} !important;
     background: white !important;
     font-weight: 500;
-    border-radius: 10px !important;
+    // border-radius: 10px !important;
     min-height: 40px;
     box-shadow: none !important;
 
