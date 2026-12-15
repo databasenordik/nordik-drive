@@ -25,6 +25,8 @@ import {
   color_nav_wordmark,
 } from "../../constants/colors";
 
+const HIDE_LOGO_ON_FILE_LIST_FILENAME = "Confirmed- Shingwauk (Wawanosh)";
+
 const hasExternalScheme = (value: string) =>
   /^(?:[a-z][a-z\d+\-.]*:)?\/\//i.test(value) || /^[a-z][a-z\d+\-.]*:/i.test(value);
 
@@ -66,8 +68,6 @@ const AppToolbar = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  // The file list keeps the last opened file selected, but its partner logo belongs to that file's pages only.
-  const isFileListPage = pathname.replace(/\/+$/, "") === "/files";
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -75,11 +75,15 @@ const AppToolbar = () => {
 
   const { selectedFile } = useSelector((state: RootState) => state.file);
   const configFileName = (selectedFile?.filename || "").trim();
+  // The file list keeps the last opened file selected, so its Coroner logo would otherwise stay on the main page.
+  const hidePartnerLogo =
+    pathname.replace(/\/+$/, "") === "/files" &&
+    configFileName.toLowerCase() === HIDE_LOGO_ON_FILE_LIST_FILENAME.toLowerCase();
   const configEntry = useSelector((state: RootState) =>
     configFileName ? state.api.entries[`config_${configFileName}`] : null
   );
   const configJson = (configEntry?.data as any)?.config || null;
-  const fileLogo = isFileListPage ? "" : normalizeConfigValue(configJson?.logo);
+  const fileLogo = hidePartnerLogo ? "" : normalizeConfigValue(configJson?.logo);
   const logoNavigationLink = normalizeConfigValue(configJson?.logo_navigation_link);
   const partnerLogo = (
     <img

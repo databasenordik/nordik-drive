@@ -153,16 +153,16 @@ describe("AppToolbar", () => {
     );
   });
 
-  test("does not render the file logo on the file list page even when a file is still selected", () => {
+  test("hides the Coroner logo on the file list page while its file is still selected", () => {
     mockPathname = "/files";
     mockUseMediaQuery.mockReturnValue(false);
     mockUseSelector.mockImplementation((selector: any) =>
       selector(
         buildState(
-          { id: 42, filename: "Some Other File" },
+          { id: 42, filename: "Confirmed- Shingwauk (Wawanosh)" },
           {
-            "config_Some Other File": {
-              data: { config: { logo: "https://example.com/logo.png" } },
+            "config_Confirmed- Shingwauk (Wawanosh)": {
+              data: { config: { logo: "https://example.com/coroner.png" } },
             },
           }
         )
@@ -175,6 +175,50 @@ describe("AppToolbar", () => {
     expect(
       screen.getByAltText("Children of Shingwauk Alumni Association")
     ).toBeInTheDocument();
+  });
+
+  test("still shows the Coroner logo on the file's own pages", () => {
+    mockPathname = "/dataview";
+    mockUseMediaQuery.mockReturnValue(false);
+    mockUseSelector.mockImplementation((selector: any) =>
+      selector(
+        buildState(
+          { id: 42, filename: "Confirmed- Shingwauk (Wawanosh)" },
+          {
+            "config_Confirmed- Shingwauk (Wawanosh)": {
+              data: { config: { logo: "https://example.com/coroner.png" } },
+            },
+          }
+        )
+      )
+    );
+
+    renderWithTheme();
+
+    expect(
+      screen.getByAltText("Confirmed- Shingwauk (Wawanosh) partner logo")
+    ).toBeInTheDocument();
+  });
+
+  test("keeps other files' partner logos on the file list page", () => {
+    mockPathname = "/files";
+    mockUseMediaQuery.mockReturnValue(false);
+    mockUseSelector.mockImplementation((selector: any) =>
+      selector(
+        buildState(
+          { id: 7, filename: "Some Other File" },
+          {
+            "config_Some Other File": {
+              data: { config: { logo: "https://example.com/logo.png" } },
+            },
+          }
+        )
+      )
+    );
+
+    renderWithTheme();
+
+    expect(screen.getByAltText("Some Other File partner logo")).toBeInTheDocument();
   });
 
   test("fetches file content by selected file id and navigates when html exists", async () => {
