@@ -14,7 +14,7 @@ import { NavContainer } from "../NavContainer";
 import { useTheme, useMediaQuery } from "@mui/material";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../../hooks/useFetch";
 import { apiUrl } from "../../config/api";
 import {
@@ -65,6 +65,9 @@ const AppToolbar = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // The file list keeps the last opened file selected, but its partner logo belongs to that file's pages only.
+  const isFileListPage = pathname.replace(/\/+$/, "") === "/files";
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -76,7 +79,7 @@ const AppToolbar = () => {
     configFileName ? state.api.entries[`config_${configFileName}`] : null
   );
   const configJson = (configEntry?.data as any)?.config || null;
-  const fileLogo = normalizeConfigValue(configJson?.logo);
+  const fileLogo = isFileListPage ? "" : normalizeConfigValue(configJson?.logo);
   const logoNavigationLink = normalizeConfigValue(configJson?.logo_navigation_link);
   const partnerLogo = (
     <img

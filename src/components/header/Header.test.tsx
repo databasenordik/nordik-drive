@@ -7,12 +7,14 @@ import AppToolbar from "./Header"; // adjust if needed
 
 const mockNavigate = jest.fn();
 const mockApiRequest = jest.fn();
+let mockPathname = "/dataview";
 
 jest.mock(
   "react-router-dom",
   () => ({
     __esModule: true,
     useNavigate: () => mockNavigate,
+    useLocation: () => ({ pathname: mockPathname }),
     Link: ({ to, children }: any) => (
       <a href={String(to)} data-testid="router-link">
         {children}
@@ -94,6 +96,7 @@ function renderWithTheme() {
 afterEach(() => {
   cleanup();
   jest.clearAllMocks();
+  mockPathname = "/dataview";
 });
 
 describe("AppToolbar", () => {
@@ -148,6 +151,30 @@ describe("AppToolbar", () => {
       "src",
       "https://example.com/logo.png"
     );
+  });
+
+  test("does not render the file logo on the file list page even when a file is still selected", () => {
+    mockPathname = "/files";
+    mockUseMediaQuery.mockReturnValue(false);
+    mockUseSelector.mockImplementation((selector: any) =>
+      selector(
+        buildState(
+          { id: 42, filename: "Some Other File" },
+          {
+            "config_Some Other File": {
+              data: { config: { logo: "https://example.com/logo.png" } },
+            },
+          }
+        )
+      )
+    );
+
+    renderWithTheme();
+
+    expect(screen.queryByAltText(/partner logo/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByAltText("Children of Shingwauk Alumni Association")
+    ).toBeInTheDocument();
   });
 
   test("fetches file content by selected file id and navigates when html exists", async () => {
