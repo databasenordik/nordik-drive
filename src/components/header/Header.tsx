@@ -28,6 +28,7 @@ import {
 
 const HIDE_LOGO_ON_FILE_LIST_FILENAME = "Confirmed- Shingwauk (Wawanosh)";
 const RSDIT_SUMMARY_FILENAME_PATTERN = /rsdit\s+summary/i;
+const CONFIRMED_SHINGWAUK_FILENAME_PATTERN = /\bconfirmed\b.*\bshingwauk\b/i;
 
 const hasExternalScheme = (value: string) =>
   /^(?:[a-z][a-z\d+\-.]*:)?\/\//i.test(value) || /^[a-z][a-z\d+\-.]*:/i.test(value);
@@ -92,7 +93,9 @@ const AppToolbar = () => {
   const configJson = (configEntry?.data as any)?.config || null;
   const fileLogo = hidePartnerLogo ? "" : normalizeConfigValue(configJson?.logo);
   const logoNavigationLink = normalizeConfigValue(configJson?.logo_navigation_link);
-  const isRditSummaryFile = RSDIT_SUMMARY_FILENAME_PATTERN.test(configFileName);
+  const isPartnerPopupFile =
+    RSDIT_SUMMARY_FILENAME_PATTERN.test(configFileName) ||
+    CONFIRMED_SHINGWAUK_FILENAME_PATTERN.test(configFileName);
 
   useEffect(() => {
     setContentPopup(null);
@@ -121,7 +124,7 @@ const AppToolbar = () => {
 
       if (!htmlContent) return;
 
-      if (isRditSummaryFile) {
+      if (isPartnerPopupFile) {
         setContentPopup({
           htmlContent,
           logo: fileLogo,
@@ -264,7 +267,7 @@ const AppToolbar = () => {
             </Box>
 
             {fileLogo && (
-              logoNavigationLink && !isRditSummaryFile ? (
+              logoNavigationLink && !isPartnerPopupFile ? (
                 hasExternalScheme(logoNavigationLink) ? (
                   <a
                     href={logoNavigationLink}
@@ -286,7 +289,7 @@ const AppToolbar = () => {
                   onClick={handleContentNavigation}
                   disabled={!selectedFile?.id || contentLoading}
                   aria-label={`${selectedFile?.filename || "Selected file"} content logo`}
-                  aria-haspopup={isRditSummaryFile ? "dialog" : undefined}
+                  aria-haspopup={isPartnerPopupFile ? "dialog" : undefined}
                   sx={{
                     display: "flex",
                     alignItems: "center",
