@@ -5,11 +5,12 @@ import IconButton from "@mui/material/IconButton";
 import MenuIcon from "@mui/icons-material/Menu";
 import Drawer from "@mui/material/Drawer";
 import Box from "@mui/material/Box";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./Header.scss";
 import HeaderNav from "../header_nav/HeaderNav";
 import Logout from "../logout/Logout";
 import { NavContainer } from "../NavContainer";
+import PartnerContentPopup from "../partner_content_popup/PartnerContentPopup";
 
 import { useTheme, useMediaQuery } from "@mui/material";
 import { useSelector } from "react-redux";
@@ -26,6 +27,7 @@ import {
 } from "../../constants/colors";
 
 const HIDE_LOGO_ON_FILE_LIST_FILENAME = "Confirmed- Shingwauk (Wawanosh)";
+const RSDIT_SUMMARY_FILENAME_PATTERN = /rsdit\s+summary/i;
 
 const hasExternalScheme = (value: string) =>
   /^(?:[a-z][a-z\d+\-.]*:)?\/\//i.test(value) || /^[a-z][a-z\d+\-.]*:/i.test(value);
@@ -63,6 +65,11 @@ const extractHtml = (payload: LogoContentResponse | null) => {
 const AppToolbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [contentLoading, setContentLoading] = useState(false);
+  const [contentPopup, setContentPopup] = useState<{
+    htmlContent: string;
+    logo: string;
+    filename: string;
+  } | null>(null);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -85,6 +92,12 @@ const AppToolbar = () => {
   const configJson = (configEntry?.data as any)?.config || null;
   const fileLogo = hidePartnerLogo ? "" : normalizeConfigValue(configJson?.logo);
   const logoNavigationLink = normalizeConfigValue(configJson?.logo_navigation_link);
+  const isRditSummaryFile = RSDIT_SUMMARY_FILENAME_PATTERN.test(configFileName);
+
+  useEffect(() => {
+    setContentPopup(null);
+  }, [selectedFile?.id, configFileName]);
+
   const partnerLogo = (
     <img
       src={fileLogo}
@@ -107,6 +120,15 @@ const AppToolbar = () => {
       const htmlContent = extractHtml(response);
 
       if (!htmlContent) return;
+
+      if (isRditSummaryFile) {
+        setContentPopup({
+          htmlContent,
+          logo: fileLogo,
+          filename: selectedFile?.filename || "RSDIT Summary",
+        });
+        return;
+      }
 
       navigate("/file-content", {
         state: {
@@ -242,7 +264,7 @@ const AppToolbar = () => {
             </Box>
 
             {fileLogo && (
-              logoNavigationLink ? (
+              logoNavigationLink && !isRditSummaryFile ? (
                 hasExternalScheme(logoNavigationLink) ? (
                   <a
                     href={logoNavigationLink}
@@ -264,6 +286,7 @@ const AppToolbar = () => {
                   onClick={handleContentNavigation}
                   disabled={!selectedFile?.id || contentLoading}
                   aria-label={`${selectedFile?.filename || "Selected file"} content logo`}
+                  aria-haspopup={isRditSummaryFile ? "dialog" : undefined}
                   sx={{
                     display: "flex",
                     alignItems: "center",
@@ -377,6 +400,17 @@ const AppToolbar = () => {
       >
         {drawer}
       </Drawer>
+
+      {contentPopup && (
+        <PartnerContentPopup
+          open
+          logoSrc={contentPopup.logo}
+          logoAlt={`${contentPopup.filename} partner logo`}
+          dialogLabel={contentPopup.filename}
+          htmlContent={contentPopup.htmlContent}
+          onClose={() => setContentPopup(null)}
+        />
+      )}
     </>
   );
 };

@@ -1,0 +1,90 @@
+@import "../../scss/variables.scss";
+
+.partner-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 24, 39, 0.5);
+}
+
+.partner-popup-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: 88vh;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.partner-popup-logo {
+  flex: 0 0 auto;
+  padding: 28px 64px 18px;
+  text-align: center;
+  border-bottom: 1px solid #edf0f3;
+  background: #ffffff;
+
+  img {
+    display: inline-block;
+    width: auto;
+    max-width: min(540px, 100%);
+    max-height: 96px;
+    object-fit: contain;
+  }
+}
+
+.partner-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #eef2fa;
+  color: $primary_color;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: #d9e3f6;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $primary_color;
+    outline-offset: 2px;
+  }
+}
+
+.partner-popup-body {
+  flex: 1 1 auto;
+  padding: 24px 36px 32px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #1b2333;
+}
+
+@media screen and (max-width: 600px) {
+  .partner-popup-overlay {
+    padding: 12px;
+  }
+
+  .partner-popup-logo {
+    padding: 20px 52px 14px;
+  }
+
+  .partner-popup-body {
+    padding: 18px 18px 24px;
+  }
+}
